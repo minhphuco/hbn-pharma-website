@@ -1,22 +1,27 @@
 import { createClient } from '@sanity/client';
 import imageUrlBuilder from '@sanity/image-url';
+import { siteConfig, SiteConfig } from '@/config/site';
 
 export const sanityClient = createClient({
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'eco5nq0w',
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || 'production',
   apiVersion: '2024-01-01',
-  useCdn: true,
+  useCdn: false, // Set false to immediately reflect edits from Sanity Studio without waiting for CDN cache
 });
 
 const builder = imageUrlBuilder(sanityClient);
 
 export function urlFor(source: any) {
-  return builder.image(source);
+  if (!source) return '';
+  return builder.image(source).auto('format').fit('max').url();
 }
 
 // ===== GROQ Queries =====
 
 export const QUERIES = {
+  // Site settings
+  siteSettings: `*[_type == "siteSettings"][0]`,
+
   // All products
   products: `*[_type == "product"] | order(order asc) {
     _id,
@@ -80,7 +85,8 @@ export const QUERIES = {
     publishedAt,
     category,
     image,
-    readTime
+    readTime,
+    author
   }`,
 
   // Single post
@@ -127,3 +133,106 @@ export const QUERIES = {
     validUntil
   }`,
 };
+
+/**
+ * Fetch dynamic site settings from Sanity Studio CMS
+ * If not yet created or fields missing, fallbacks safely to siteConfig
+ */
+export async function getSiteSettings(): Promise<SiteConfig> {
+  try {
+    const settings = await sanityClient.fetch(QUERIES.siteSettings);
+    if (settings && (settings.hotline || settings.addressHcm || settings.email)) {
+      const hotline = settings.hotline || siteConfig.hotline;
+      const hotlineRaw = hotline.replace(/[^0-9+]/g, '') || siteConfig.hotlineRaw;
+
+      return {
+        companyName: siteConfig.companyName,
+        companyNameEn: siteConfig.companyNameEn,
+        hotline: hotline,
+        hotlineRaw: hotlineRaw,
+        hotlineLabel: hotline,
+        email: settings.email || siteConfig.email,
+        website: siteConfig.website,
+        officeHcm: {
+          titleVi: siteConfig.officeHcm.titleVi,
+          titleEn: siteConfig.officeHcm.titleEn,
+          addressVi: settings.addressHcm || siteConfig.officeHcm.addressVi,
+          addressEn: settings.addressHcmEn || siteConfig.officeHcm.addressEn,
+          phone: hotline,
+          phoneRaw: hotlineRaw,
+        },
+        officeHn: {
+          titleVi: siteConfig.officeHn.titleVi,
+          titleEn: siteConfig.officeHn.titleEn,
+          addressVi: settings.addressHn || siteConfig.officeHn.addressVi,
+          addressEn: settings.addressHnEn || siteConfig.officeHn.addressEn,
+          phone: siteConfig.officeHn.phone,
+          phoneRaw: siteConfig.officeHn.phoneRaw,
+        },
+        social: {
+          facebook: settings.facebookUrl || siteConfig.social.facebook,
+          youtube: siteConfig.social.youtube,
+          linkedin: siteConfig.social.linkedin,
+        },
+        workingHours: settings.workingHours || siteConfig.workingHours,
+      };
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching siteSettings, using default config:', error);
+  }
+  return siteConfig;
+}
+
+/**
+ * Fetch dynamic news posts from Sanity Studio CMS
+ */
+export async function getPosts(): Promise<any[] | null> {
+  try {
+    const posts = await sanityClient.fetch(QUERIES.posts);
+    if (posts && Array.isArray(posts) && posts.length > 0) {
+      return posts;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching posts:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch single post by slug
+ */
+export async function getPostBySlug(slug: string): Promise<any | null> {
+  try {
+    return await sanityClient.fetch(QUERIES.postBySlug, { slug });
+  } catch (error) {
+    console.error('[Sanity] Error fetching post by slug:', error);
+    return null;
+  }
+}
+
+/**
+ * Fetch dynamic products from Sanity Studio CMS
+ */
+export async function getProducts(): Promise<any[] | null> {
+  try {
+    const products = await sanityClient.fetch(QUERIES.products);
+    if (products && Array.isArray(products) && products.length > 0) {
+      return products;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching products:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch single product by slug
+ */
+export async function getProductBySlug(slug: string): Promise<any | null> {
+  try {
+    return await sanityClient.fetch(QUERIES.productBySlug, { slug });
+  } catch (error) {
+    console.error('[Sanity] Error fetching product by slug:', error);
+    return null;
+  }
+}

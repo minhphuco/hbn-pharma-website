@@ -5,7 +5,10 @@ import {routing} from '@/routing'
 import type { Metadata } from 'next'
 import Navbar from '@/components/layout/Navbar'
 import Footer from '@/components/layout/Footer'
+import { getSiteSettings } from '@/lib/sanity'
 import '../globals.css'
+
+export const revalidate = 0 // Dynamic data fetching for live CMS updates
 
 export const metadata: Metadata = {
   title: {
@@ -37,6 +40,7 @@ export default async function RootLayout({
   }
 
   const messages = await getMessages()
+  const siteData = await getSiteSettings()
 
   return (
     <html lang={locale}>
@@ -50,11 +54,11 @@ export default async function RootLayout({
       </head>
       <body className="font-body bg-neutral-white text-neutral-700 antialiased flex flex-col min-h-screen">
         <NextIntlClientProvider messages={messages}>
-          <Navbar />
+          <Navbar siteData={siteData} />
           <div className="flex-grow">
             {children}
           </div>
-          <Footer />
+          <Footer siteData={siteData} />
         </NextIntlClientProvider>
       </body>
     </html>

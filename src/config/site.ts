@@ -3,21 +3,21 @@ export const siteConfig = {
   companyNameEn: 'Hiep Bach Nien Pharmaceutical Joint Stock Company',
   
   // Hotline chính hiển thị trên Header, Footer & Liên hệ
-  hotline: '1800 1234',
-  hotlineRaw: '18001234',
-  hotlineLabel: '1800 1234 (Miễn phí)',
+  hotline: '028 2226 8737 - 9',
+  hotlineRaw: '02822268737',
+  hotlineLabel: '028 2226 8737 - 9',
   
-  email: 'info@hbnpharma.com.vn',
+  email: 'hiepbachnien.vn@hbnpharma.com.vn',
   website: 'www.hbnpharma.com.vn',
   
   // Trụ sở / Văn phòng TP.HCM
   officeHcm: {
     titleVi: 'Văn Phòng TP.HCM',
     titleEn: 'Ho Chi Minh City Office',
-    addressVi: '123 Nguyễn Thị Minh Khai, Phường 6, Quận 3, TP. Hồ Chí Minh',
-    addressEn: '123 Nguyen Thi Minh Khai, Ward 6, District 3, Ho Chi Minh City',
-    phone: '(028) 3930 0000',
-    phoneRaw: '+842839300000',
+    addressVi: 'Tầng 3, Tòa nhà Văn phòng LICOGI 9, Số 35, Đường số 2, Phường An Khánh, Tp. Hồ Chí Minh',
+    addressEn: '3rd Floor, LICOGI 9 Office Building, 35 2nd Street, An Khanh Ward, Thu Duc City, HCMC',
+    phone: '028 2226 8737 - 9',
+    phoneRaw: '02822268737',
   },
 
   // Chi nhánh / Văn phòng Hà Nội
@@ -36,4 +36,7 @@ export const siteConfig = {
     youtube: 'https://youtube.com',
     linkedin: 'https://linkedin.com',
   },
+  workingHours: 'Thứ Hai - Thứ Sáu: 08:00 - 17:00',
 };
+
+export type SiteConfig = typeof siteConfig;
