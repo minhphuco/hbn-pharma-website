@@ -236,3 +236,49 @@ export async function getProductBySlug(slug: string): Promise<any | null> {
     return null;
   }
 }
+
+/**
+ * Fetch dynamic team members from Sanity Studio CMS
+ */
+export async function getTeamMembers(): Promise<any[] | null> {
+  try {
+    const team = await sanityClient.fetch(QUERIES.team);
+    if (team && Array.isArray(team) && team.length > 0) {
+      return team;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching team members:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch dynamic certifications from Sanity Studio CMS
+ */
+export async function getCertifications(): Promise<any[] | null> {
+  try {
+    const certs = await sanityClient.fetch(QUERIES.certifications);
+    if (certs && Array.isArray(certs) && certs.length > 0) {
+      return certs;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching certifications:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch dynamic partners from Sanity Studio CMS
+ */
+export async function getPartners(): Promise<any[] | null> {
+  try {
+    const partners = await sanityClient.fetch(QUERIES.partners);
+    if (partners && Array.isArray(partners) && partners.length > 0) {
+      return partners;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching partners:', error);
+  }
+  return null;
+}
+

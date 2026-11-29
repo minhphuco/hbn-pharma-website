@@ -1,30 +1,42 @@
 import { useTranslations } from 'next-intl';
+import { getTeamMembers, urlFor } from '@/lib/sanity';
 
-export default function AboutPage() {
-  const t = useTranslations('about');
+export const revalidate = 0;
 
-  const milestones = [
-    { year: '2003', vi: 'Thành lập Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên', en: 'Founded HBN Pharma Joint Stock Company' },
-    { year: '2008', vi: 'Đạt chứng nhận GMP-WHO', en: 'Achieved GMP-WHO certification' },
-    { year: '2012', vi: 'Mở rộng thị trường sang các nước Đông Nam Á', en: 'Expanded to Southeast Asian markets' },
-    { year: '2016', vi: 'Đạt chứng nhận ISO 9001:2015', en: 'Achieved ISO 9001:2015 certification' },
-    { year: '2020', vi: 'Ra mắt dòng sản phẩm chăm sóc sức khỏe cao cấp', en: 'Launched premium healthcare product line' },
-    { year: '2024', vi: 'Hơn 200 sản phẩm đăng ký lưu hành toàn quốc', en: 'Over 200 registered products nationwide' },
-  ];
+const DEFAULT_MILESTONES = [
+  { year: '2003', vi: 'Thành lập Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên', en: 'Founded HBN Pharma Joint Stock Company' },
+  { year: '2008', vi: 'Đạt chứng nhận GMP-WHO', en: 'Achieved GMP-WHO certification' },
+  { year: '2012', vi: 'Mở rộng thị trường sang các nước Đông Nam Á', en: 'Expanded to Southeast Asian markets' },
+  { year: '2016', vi: 'Đạt chứng nhận ISO 9001:2015', en: 'Achieved ISO 9001:2015 certification' },
+  { year: '2020', vi: 'Ra mắt dòng sản phẩm chăm sóc sức khỏe cao cấp', en: 'Launched premium healthcare product line' },
+  { year: '2024', vi: 'Hơn 200 sản phẩm đăng ký lưu hành toàn quốc', en: 'Over 200 registered products nationwide' },
+];
 
-  const values = [
-    { icon: '🌿', titleVi: 'Chất lượng', titleEn: 'Quality', descVi: 'Cam kết tiêu chuẩn GMP cao nhất trong mọi sản phẩm', descEn: 'Committed to the highest GMP standards in every product' },
-    { icon: '🤝', titleVi: 'Tin cậy', titleEn: 'Trust', descVi: 'Xây dựng niềm tin với khách hàng qua từng sản phẩm', descEn: 'Building trust with customers through every product' },
-    { icon: '💡', titleVi: 'Đổi mới', titleEn: 'Innovation', descVi: 'Liên tục nghiên cứu và phát triển giải pháp sức khỏe mới', descEn: 'Continuously researching new healthcare solutions' },
-    { icon: '🌍', titleVi: 'Trách nhiệm', titleEn: 'Responsibility', descVi: 'Trách nhiệm với cộng đồng và môi trường', descEn: 'Responsible to community and environment' },
-  ];
+const DEFAULT_VALUES = [
+  { icon: '🌿', titleVi: 'Chất lượng', titleEn: 'Quality', descVi: 'Cam kết tiêu chuẩn GMP cao nhất trong mọi sản phẩm', descEn: 'Committed to the highest GMP standards in every product' },
+  { icon: '🤝', titleVi: 'Tin cậy', titleEn: 'Trust', descVi: 'Xây dựng niềm tin với khách hàng qua từng sản phẩm', descEn: 'Building trust with customers through every product' },
+  { icon: '💡', titleVi: 'Đổi mới', titleEn: 'Innovation', descVi: 'Liên tục nghiên cứu và phát triển giải pháp sức khỏe mới', descEn: 'Continuously researching new healthcare solutions' },
+  { icon: '🌍', titleVi: 'Trách nhiệm', titleEn: 'Responsibility', descVi: 'Trách nhiệm với cộng đồng và môi trường', descEn: 'Responsible to community and environment' },
+];
 
-  const leaders = [
-    { name: 'Nguyễn Văn A', roleVi: 'Chủ tịch HĐQT', roleEn: 'Chairman of the Board' },
-    { name: 'Trần Thị B', roleVi: 'Tổng Giám đốc', roleEn: 'General Director' },
-    { name: 'Lê Văn C', roleVi: 'Giám đốc Kỹ thuật', roleEn: 'Technical Director' },
-    { name: 'Phạm Thị D', roleVi: 'Giám đốc Kinh doanh', roleEn: 'Commercial Director' },
-  ];
+const DEFAULT_LEADERS = [
+  { name: 'Nguyễn Văn A', roleVi: 'Chủ tịch HĐQT', roleEn: 'Chairman of the Board', photo: null },
+  { name: 'Trần Thị B', roleVi: 'Tổng Giám đốc', roleEn: 'General Director', photo: null },
+  { name: 'Lê Văn C', roleVi: 'Giám đốc Kỹ thuật', roleEn: 'Technical Director', photo: null },
+  { name: 'Phạm Thị D', roleVi: 'Giám đốc Kinh doanh', roleEn: 'Commercial Director', photo: null },
+];
+
+export default async function AboutPage() {
+  const sanityTeam = await getTeamMembers();
+
+  const leaders = sanityTeam && sanityTeam.length > 0
+    ? sanityTeam.map((m: any) => ({
+        name: m.name,
+        roleVi: m.role || 'Lãnh đạo',
+        roleEn: m.roleEn || m.role || 'Leader',
+        photo: m.photo ? urlFor(m.photo) : null,
+      }))
+    : DEFAULT_LEADERS;
 
   return (
     <main className="pt-20">
@@ -85,7 +97,7 @@ export default function AboutPage() {
           <div className="relative">
             <div className="absolute left-1/2 transform -translate-x-px h-full w-0.5 bg-primary-200"></div>
             <div className="space-y-8">
-              {milestones.map((m, i) => (
+              {DEFAULT_MILESTONES.map((m, i) => (
                 <div key={m.year} className={`flex items-center ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'}`}>
                   <div className={`w-5/12 ${i % 2 === 0 ? 'text-right pr-8' : 'text-left pl-8'}`}>
                     <div className="bg-white rounded-xl p-4 shadow-sm border border-primary-100">
@@ -109,7 +121,7 @@ export default function AboutPage() {
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-neutral-900 text-center mb-12">Giá Trị Cốt Lõi</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {values.map((v) => (
+            {DEFAULT_VALUES.map((v) => (
               <div key={v.titleVi} className="text-center p-6 rounded-2xl bg-primary-50 hover:bg-primary-100 transition-colors">
                 <div className="text-4xl mb-4">{v.icon}</div>
                 <h3 className="text-xl font-bold text-primary-700 mb-3">{v.titleVi}</h3>
@@ -124,14 +136,18 @@ export default function AboutPage() {
       <section className="py-20 bg-neutral-50">
         <div className="container mx-auto px-4">
           <h2 className="text-3xl font-bold text-neutral-900 text-center mb-12">Đội Ngũ Lãnh Đạo</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {leaders.map((l) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {leaders.map((l: any) => (
               <div key={l.name} className="bg-white rounded-2xl p-6 text-center shadow-sm hover:shadow-md transition-shadow">
-                <div className="w-20 h-20 rounded-full bg-primary-100 mx-auto mb-4 flex items-center justify-center">
-                  <span className="text-2xl text-primary-600 font-bold">{l.name.charAt(0)}</span>
+                <div className="w-24 h-24 rounded-full bg-primary-100 mx-auto mb-4 flex items-center justify-center overflow-hidden border-2 border-primary-200">
+                  {l.photo ? (
+                    <img src={l.photo} alt={l.name} className="w-full h-full object-cover" />
+                  ) : (
+                    <span className="text-3xl text-primary-600 font-bold">{l.name.charAt(0)}</span>
+                  )}
                 </div>
                 <h3 className="font-bold text-neutral-900 mb-1">{l.name}</h3>
-                <p className="text-primary-600 text-sm">{l.roleVi}</p>
+                <p className="text-primary-600 text-sm font-medium">{l.roleVi}</p>
               </div>
             ))}
           </div>
