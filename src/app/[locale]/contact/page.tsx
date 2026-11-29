@@ -1,8 +1,9 @@
 'use client'
 
-import {useTranslations} from 'next-intl'
+import {useTranslations, useLocale} from 'next-intl'
 import {useForm} from 'react-hook-form'
 import {useState} from 'react'
+import {siteConfig} from '@/config/site'
 
 type ContactForm = {
   name: string
@@ -13,6 +14,7 @@ type ContactForm = {
 }
 
 function ContactFormSection() {
+  const locale = useLocale()
   const t = useTranslations('contact')
   const {register, handleSubmit, formState: {errors}, reset} = useForm<ContactForm>()
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
@@ -135,6 +137,21 @@ function ContactFormSection() {
 
           {/* Office Info + Map */}
           <div className="space-y-6">
+            {/* Hotline Callout */}
+            <div className="bg-primary-50 border border-primary-200 rounded-2xl p-6 flex items-center gap-4">
+              <div className="w-12 h-12 bg-primary-500 text-white rounded-xl flex items-center justify-center shrink-0">
+                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-xs font-heading font-semibold text-primary-700 uppercase tracking-wider">Hotline Tư Vấn Miễn Phí</p>
+                <a href={`tel:${siteConfig.hotlineRaw}`} className="text-xl font-heading font-bold text-primary-800 hover:text-primary-600 transition-colors">
+                  {siteConfig.hotlineLabel}
+                </a>
+              </div>
+            </div>
+
             {/* Office HCM */}
             <div className="bg-neutral-50 rounded-2xl p-6">
               <h3 className="font-heading font-semibold text-neutral-900 mb-4 flex items-center gap-2">
@@ -146,8 +163,12 @@ function ContactFormSection() {
                 </div>
                 {t('office_hcm')}
               </h3>
-              <p className="text-sm text-neutral-600 mb-2">123 Nguyễn Thị Minh Khai, P.6, Q.3, TP. Hồ Chí Minh</p>
-              <p className="text-sm text-neutral-500">Tel: (028) 3123 4567</p>
+              <p className="text-sm text-neutral-600 mb-2">
+                {locale === 'en' ? siteConfig.officeHcm.addressEn : siteConfig.officeHcm.addressVi}
+              </p>
+              <p className="text-sm text-neutral-500">
+                Tel: <a href={`tel:${siteConfig.officeHcm.phoneRaw}`} className="hover:text-primary-600 font-medium">{siteConfig.officeHcm.phone}</a>
+              </p>
             </div>
 
             {/* Office HN */}
@@ -161,8 +182,12 @@ function ContactFormSection() {
                 </div>
                 {t('office_hn')}
               </h3>
-              <p className="text-sm text-neutral-600 mb-2">456 Trần Duy Hưng, P. Trung Hòa, Q. Cầu Giấy, Hà Nội</p>
-              <p className="text-sm text-neutral-500">Tel: (024) 3987 6543</p>
+              <p className="text-sm text-neutral-600 mb-2">
+                {locale === 'en' ? siteConfig.officeHn.addressEn : siteConfig.officeHn.addressVi}
+              </p>
+              <p className="text-sm text-neutral-500">
+                Tel: <a href={`tel:${siteConfig.officeHn.phoneRaw}`} className="hover:text-primary-600 font-medium">{siteConfig.officeHn.phone}</a>
+              </p>
             </div>
 
             {/* Map placeholder */}
