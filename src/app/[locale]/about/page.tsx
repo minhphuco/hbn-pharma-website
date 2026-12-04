@@ -3,7 +3,7 @@ import { getAboutPage, getTeamMembers, urlFor } from '@/lib/sanity';
 export const revalidate = 0;
 
 const DEFAULT_MILESTONES = [
-  { year: '2003', descVi: 'Thành lập Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên', descEn: 'Founded HBN Pharma Joint Stock Company' },
+  { year: '2002', descVi: 'Thành lập Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên', descEn: 'Founded HBN Pharma Joint Stock Company' },
   { year: '2008', descVi: 'Đạt chứng nhận GMP-WHO', descEn: 'Achieved GMP-WHO certification' },
   { year: '2012', descVi: 'Mở rộng thị trường sang các nước Đông Nam Á', descEn: 'Expanded to Southeast Asian markets' },
   { year: '2016', descVi: 'Đạt chứng nhận ISO 9001:2015', descEn: 'Achieved ISO 9001:2015 certification' },
@@ -19,7 +19,7 @@ const DEFAULT_VALUES = [
 ];
 
 const DEFAULT_STATS = [
-  { number: '20+', labelVi: 'Năm kinh nghiệm', labelEn: 'Years of Experience' },
+  { number: '23+', labelVi: 'Năm kinh nghiệm', labelEn: 'Years of Experience' },
   { number: '200+', labelVi: 'Sản phẩm đăng ký', labelEn: 'Registered Products' },
   { number: '500+', labelVi: 'Nhà phân phối', labelEn: 'Distributors' },
   { number: '10M+', labelVi: 'Khách hàng tin dùng', labelEn: 'Trusted Customers' },
@@ -47,9 +47,9 @@ export default async function AboutPage({
     : aboutData?.heroTitle || 'Về Chúng Tôi';
   const heroSubtitle = isEn
     ? aboutData?.heroSubtitleEn ||
-      'Over 20 years accompanying Vietnamese health - HBN Pharma is proud to be one of the leading pharmaceutical enterprises in Vietnam.'
+      'Over 23 years accompanying Vietnamese health - HBN Pharma is proud to be one of the leading pharmaceutical enterprises in Vietnam.'
     : aboutData?.heroSubtitle ||
-      'Hơn 20 năm đồng hành cùng sức khỏe người Việt - HBN Pharma tự hào là một trong những doanh nghiệp dược phẩm hàng đầu Việt Nam.';
+      'Hơn 23 năm đồng hành cùng sức khỏe người Việt - HBN Pharma tự hào là một trong những doanh nghiệp dược phẩm hàng đầu Việt Nam.';
 
   const missionTitle = isEn
     ? aboutData?.missionTitleEn || 'Mission'

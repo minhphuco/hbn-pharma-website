@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     default: 'HBN Pharma - Dược Phẩm Hiệp Bách Niên',
     template: '%s | HBN Pharma',
   },
-  description: 'Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên - Hơn 20 năm nghiên cứu, sản xuất và phân phối dược phẩm chất lượng cao.',
+  description: 'Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên - Hơn 23 năm nghiên cứu, sản xuất và phân phối dược phẩm chất lượng cao.',
   keywords: ['dược phẩm', 'HBN Pharma', 'Hiệp Bách Niên', 'thuốc', 'thiết bị y tế'],
   openGraph: {
     type: 'website',

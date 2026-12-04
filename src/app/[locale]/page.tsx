@@ -1,11 +1,17 @@
 import {getTranslations} from 'next-intl/server'
 import {Link} from '@/navigation'
-import {getProducts, getPartners, getHeroImageUrl, urlFor} from '@/lib/sanity'
+import {getProducts, getPartners, getHeroImageUrl, getAboutPage, urlFor} from '@/lib/sanity'
 
 export const revalidate = 0
 
 // ---- Hero Section ----
-async function HeroSection({heroImageUrl}: {heroImageUrl: string | null}) {
+async function HeroSection({
+  heroImageUrl,
+  yearsLabel,
+}: {
+  heroImageUrl: string | null
+  yearsLabel: string
+}) {
   const t = await getTranslations('hero')
   return (
     <section className="relative min-h-[85vh] flex items-center bg-gradient-to-br from-primary-50 via-white to-primary-50 overflow-hidden pt-20">
@@ -102,7 +108,7 @@ async function HeroSection({heroImageUrl}: {heroImageUrl: string | null}) {
                   </svg>
                 </div>
                 <div>
-                  <p className="text-xs font-heading font-bold text-neutral-900">20+ năm</p>
+                  <p className="text-xs font-heading font-bold text-neutral-900">{yearsLabel} năm</p>
                   <p className="text-xs text-neutral-400">Kinh nghiệm</p>
                 </div>
               </div>
@@ -115,10 +121,10 @@ async function HeroSection({heroImageUrl}: {heroImageUrl: string | null}) {
 }
 
 // ---- Stats Section ----
-async function StatsSection() {
+async function StatsSection({yearsLabel}: {yearsLabel: string}) {
   const t = await getTranslations('home')
   const stats = [
-    {value: '20+', label: t('stats_years')},
+    {value: yearsLabel, label: t('stats_years')},
     {value: '200+', label: t('stats_products')},
     {value: '500+', label: t('stats_partners')},
     {value: '63', label: t('stats_provinces')},
@@ -252,7 +258,13 @@ async function FeaturedProductsSection({
 }
 
 // ---- About Snippet Section ----
-async function AboutSnippetSection() {
+async function AboutSnippetSection({
+  aboutMilestones,
+  isEn,
+}: {
+  aboutMilestones?: any[] | null
+  isEn: boolean
+}) {
   const t = await getTranslations('home')
   const values = [
     {icon: '🔬', title: 'Nghiên cứu & Đổi mới', desc: 'Không ngừng đầu tư R&D để tạo ra giải pháp điều trị hiệu quả'},
@@ -291,13 +303,19 @@ async function AboutSnippetSection() {
           <div className="bg-primary-800 rounded-2xl p-8 text-white">
             <h3 className="font-heading font-bold text-2xl mb-6 text-primary-100">Thành tựu nổi bật</h3>
             <div className="space-y-4">
-              {[
-                {year: '2003', text: 'Thành lập Công ty Dược Phẩm Hiệp Bách Niên'},
-                {year: '2008', text: 'Đạt chứng nhận GMP-WHO đầu tiên'},
-                {year: '2015', text: 'Mở rộng mạng lưới phân phối toàn quốc'},
-                {year: '2020', text: 'Ra mắt dòng sản phẩm thực phẩm chức năng'},
-                {year: '2024', text: '200+ sản phẩm được Bộ Y tế cấp phép'},
-              ].map((item) => (
+              {(aboutMilestones && aboutMilestones.length > 0
+                ? aboutMilestones.slice(0, 5).map((m: any) => ({
+                    year: m.year,
+                    text: isEn ? m.descEn || m.descVi : m.descVi,
+                  }))
+                : [
+                    {year: '2002', text: 'Thành lập Công ty Cổ Phần Dược Phẩm Hiệp Bách Niên'},
+                    {year: '2008', text: 'Đạt chứng nhận GMP-WHO'},
+                    {year: '2016', text: 'Đạt chứng nhận ISO 9001:2015'},
+                    {year: '2020', text: 'Ra mắt dòng sản phẩm chăm sóc sức khỏe cao cấp'},
+                    {year: '2024', text: 'Hơn 200 sản phẩm đăng ký lưu hành toàn quốc'},
+                  ]
+              ).map((item: any) => (
                 <div key={item.year} className="flex gap-4 items-start">
                   <span className="text-xs font-heading font-bold text-primary-300 w-10 shrink-0 pt-0.5">{item.year}</span>
                   <div className="flex-1 border-l border-primary-700 pl-4">
@@ -366,18 +384,21 @@ export default async function HomePage({
 }) {
   const resolvedParams = await params
   const isEn = resolvedParams?.locale === 'en'
-  const [sanityProducts, sanityPartners, heroImageUrl] = await Promise.all([
+  const [sanityProducts, sanityPartners, heroImageUrl, aboutData] = await Promise.all([
     getProducts(),
     getPartners(),
     getHeroImageUrl(),
+    getAboutPage(),
   ])
+
+  const yearsLabel = aboutData?.stats?.[0]?.number || '23+'
 
   return (
     <main>
-      <HeroSection heroImageUrl={heroImageUrl} />
-      <StatsSection />
+      <HeroSection heroImageUrl={heroImageUrl} yearsLabel={yearsLabel} />
+      <StatsSection yearsLabel={yearsLabel} />
       <FeaturedProductsSection sanityProducts={sanityProducts} isEn={isEn} />
-      <AboutSnippetSection />
+      <AboutSnippetSection aboutMilestones={aboutData?.milestones} isEn={isEn} />
       <PartnersSection sanityPartners={sanityPartners} />
     </main>
   )

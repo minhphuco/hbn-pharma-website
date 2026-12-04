@@ -43,7 +43,7 @@ export default async function PartnersPage() {
           </span>
           <h1 className="text-4xl md:text-5xl font-bold mb-6 font-heading">Đối Tác Chiến Lược Của HBN Pharma</h1>
           <p className="text-lg text-primary-100 max-w-3xl mx-auto leading-relaxed">
-            Hơn 20 năm đồng hành cùng các bệnh viện tuyến đầu, chuỗi nhà thuốc uy tín và các đối tác dược phẩm hàng đầu thế giới.
+            Hơn 23 năm đồng hành cùng các bệnh viện tuyến đầu, chuỗi nhà thuốc uy tín và các đối tác dược phẩm hàng đầu thế giới.
           </p>
         </div>
       </section>

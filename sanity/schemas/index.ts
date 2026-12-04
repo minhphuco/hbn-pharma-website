@@ -153,14 +153,14 @@ export const aboutPageSchema = defineType({
       title: 'Mô tả mở đầu (VI)',
       type: 'text',
       rows: 3,
-      initialValue: 'Hơn 20 năm đồng hành cùng sức khỏe người Việt - HBN Pharma tự hào là một trong những doanh nghiệp dược phẩm hàng đầu Việt Nam.',
+      initialValue: 'Hơn 23 năm đồng hành cùng sức khỏe người Việt - HBN Pharma tự hào là một trong những doanh nghiệp dược phẩm hàng đầu Việt Nam.',
     }),
     defineField({
       name: 'heroSubtitleEn',
       title: 'Hero Subtitle (EN)',
       type: 'text',
       rows: 3,
-      initialValue: 'Over 20 years accompanying Vietnamese health - HBN Pharma is proud to be one of the leading pharmaceutical enterprises in Vietnam.',
+      initialValue: 'Over 23 years accompanying Vietnamese health - HBN Pharma is proud to be one of the leading pharmaceutical enterprises in Vietnam.',
     }),
     defineField({ name: 'missionTitle', title: 'Tiêu đề Sứ mệnh (VI)', type: 'string', initialValue: 'Sứ mệnh' }),
     defineField({ name: 'missionTitleEn', title: 'Mission Title (EN)', type: 'string', initialValue: 'Mission' }),
@@ -202,7 +202,7 @@ export const aboutPageSchema = defineType({
         {
           type: 'object',
           fields: [
-            defineField({ name: 'number', title: 'Con số (vd: 20+)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'number', title: 'Con số (vd: 23+)', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'labelVi', title: 'Nhãn (VI)', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'labelEn', title: 'Label (EN)', type: 'string' }),
           ],
@@ -220,7 +220,7 @@ export const aboutPageSchema = defineType({
         {
           type: 'object',
           fields: [
-            defineField({ name: 'year', title: 'Năm / Giai đoạn (vd: 2003)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'year', title: 'Năm / Giai đoạn (vd: 2002)', type: 'string', validation: (r) => r.required() }),
             defineField({ name: 'descVi', title: 'Sự kiện (VI)', type: 'text', rows: 2, validation: (r) => r.required() }),
             defineField({ name: 'descEn', title: 'Event (EN)', type: 'text', rows: 2 }),
           ],
