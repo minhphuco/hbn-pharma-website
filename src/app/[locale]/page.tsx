@@ -1,11 +1,11 @@
 import {getTranslations} from 'next-intl/server'
 import {Link} from '@/navigation'
-import {getProducts, getPartners, urlFor} from '@/lib/sanity'
+import {getProducts, getPartners, getHeroImageUrl, urlFor} from '@/lib/sanity'
 
 export const revalidate = 0
 
 // ---- Hero Section ----
-async function HeroSection() {
+async function HeroSection({heroImageUrl}: {heroImageUrl: string | null}) {
   const t = await getTranslations('hero')
   return (
     <section className="relative min-h-[85vh] flex items-center bg-gradient-to-br from-primary-50 via-white to-primary-50 overflow-hidden pt-20">
@@ -65,15 +65,23 @@ async function HeroSection() {
             <div className="relative w-full aspect-square max-w-lg mx-auto">
               {/* Main circle */}
               <div className="absolute inset-0 bg-gradient-to-br from-primary-500 to-primary-700 rounded-full opacity-10" />
-              {/* Inner image placeholder */}
-              <div className="absolute inset-8 bg-white rounded-full shadow-card-hover flex items-center justify-center">
-                <div className="text-center">
-                  <div className="w-24 h-24 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <span className="font-heading font-bold text-white text-2xl">HBN</span>
+              {/* Inner image or default HBN badge */}
+              <div className="absolute inset-8 bg-white rounded-full shadow-card-hover flex items-center justify-center overflow-hidden">
+                {heroImageUrl ? (
+                  <img
+                    src={heroImageUrl}
+                    alt="HBN Pharma"
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="text-center">
+                    <div className="w-24 h-24 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                      <span className="font-heading font-bold text-white text-2xl">HBN</span>
+                    </div>
+                    <p className="font-heading font-semibold text-primary-700 text-sm">PHARMA</p>
+                    <p className="text-xs text-neutral-400 italic mt-1">Together for long life</p>
                   </div>
-                  <p className="font-heading font-semibold text-primary-700 text-sm">PHARMA</p>
-                  <p className="text-xs text-neutral-400 italic mt-1">Together for long life</p>
-                </div>
+                )}
               </div>
               {/* Floating cards */}
               <div className="absolute top-4 -right-4 bg-white rounded-card shadow-card p-3 flex items-center gap-2">
@@ -358,11 +366,15 @@ export default async function HomePage({
 }) {
   const resolvedParams = await params
   const isEn = resolvedParams?.locale === 'en'
-  const [sanityProducts, sanityPartners] = await Promise.all([getProducts(), getPartners()])
+  const [sanityProducts, sanityPartners, heroImageUrl] = await Promise.all([
+    getProducts(),
+    getPartners(),
+    getHeroImageUrl(),
+  ])
 
   return (
     <main>
-      <HeroSection />
+      <HeroSection heroImageUrl={heroImageUrl} />
       <StatsSection />
       <FeaturedProductsSection sanityProducts={sanityProducts} isEn={isEn} />
       <AboutSnippetSection />

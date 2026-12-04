@@ -22,6 +22,9 @@ export const QUERIES = {
   // Site settings
   siteSettings: `*[_type == "siteSettings"][0]`,
 
+  // About page
+  aboutPage: `*[_type == "aboutPage"][0]`,
+
   // All products
   products: `*[_type == "product"] | order(order asc) {
     _id,
@@ -278,6 +281,34 @@ export async function getPartners(): Promise<any[] | null> {
     }
   } catch (error) {
     console.error('[Sanity] Error fetching partners:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch dynamic About Page content (Mission, Vision, Stats, Milestones, Core Values)
+ */
+export async function getAboutPage(): Promise<any | null> {
+  try {
+    const about = await sanityClient.fetch(QUERIES.aboutPage);
+    if (about) return about;
+  } catch (error) {
+    console.error('[Sanity] Error fetching aboutPage:', error);
+  }
+  return null;
+}
+
+/**
+ * Fetch hero circle image URL from siteSettings if uploaded
+ */
+export async function getHeroImageUrl(): Promise<string | null> {
+  try {
+    const settings = await sanityClient.fetch(`*[_type == "siteSettings"][0]{ heroImage }`);
+    if (settings?.heroImage) {
+      return urlFor(settings.heroImage) || null;
+    }
+  } catch (error) {
+    console.error('[Sanity] Error fetching heroImage:', error);
   }
   return null;
 }

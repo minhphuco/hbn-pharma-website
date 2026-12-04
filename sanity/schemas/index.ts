@@ -127,8 +127,133 @@ export const siteSettingsSchema = defineType({
     defineField({ name: 'workingHours', title: 'Giờ làm việc', type: 'string', initialValue: 'Thứ Hai - Thứ Sáu: 08:00 - 17:30' }),
     defineField({ name: 'facebookUrl', title: 'Đường dẫn Facebook', type: 'url' }),
     defineField({ name: 'zaloPhone', title: 'Số Zalo liên hệ', type: 'string' }),
+    defineField({
+      name: 'heroImage',
+      title: 'Ảnh vòng tròn Trang chủ (Hero Banner)',
+      type: 'image',
+      options: { hotspot: true },
+      description: 'Nếu tải ảnh lên, ảnh sẽ hiển thị trong vòng tròn lớn bên phải trang chủ. Để trống sẽ hiện logo HBN mặc định.',
+    }),
   ],
   preview: {
     select: { title: 'hotline', subtitle: 'email' },
+  },
+});
+
+// ===== About Page Schema (Sứ mệnh, Tầm nhìn, Lịch sử phát triển, Giá trị cốt lõi) =====
+export const aboutPageSchema = defineType({
+  name: 'aboutPage',
+  title: 'Trang Giới thiệu',
+  type: 'document',
+  fields: [
+    defineField({ name: 'heroTitle', title: 'Tiêu đề đầu trang (VI)', type: 'string', initialValue: 'Về Chúng Tôi' }),
+    defineField({ name: 'heroTitleEn', title: 'Hero Title (EN)', type: 'string', initialValue: 'About Us' }),
+    defineField({
+      name: 'heroSubtitle',
+      title: 'Mô tả mở đầu (VI)',
+      type: 'text',
+      rows: 3,
+      initialValue: 'Hơn 20 năm đồng hành cùng sức khỏe người Việt - HBN Pharma tự hào là một trong những doanh nghiệp dược phẩm hàng đầu Việt Nam.',
+    }),
+    defineField({
+      name: 'heroSubtitleEn',
+      title: 'Hero Subtitle (EN)',
+      type: 'text',
+      rows: 3,
+      initialValue: 'Over 20 years accompanying Vietnamese health - HBN Pharma is proud to be one of the leading pharmaceutical enterprises in Vietnam.',
+    }),
+    defineField({ name: 'missionTitle', title: 'Tiêu đề Sứ mệnh (VI)', type: 'string', initialValue: 'Sứ mệnh' }),
+    defineField({ name: 'missionTitleEn', title: 'Mission Title (EN)', type: 'string', initialValue: 'Mission' }),
+    defineField({
+      name: 'missionContent',
+      title: 'Nội dung Sứ mệnh (VI)',
+      type: 'text',
+      rows: 4,
+      initialValue: 'Nghiên cứu, sản xuất và cung ứng các sản phẩm dược phẩm chất lượng cao, góp phần nâng cao sức khỏe và chất lượng cuộc sống của người dân Việt Nam và khu vực.',
+    }),
+    defineField({
+      name: 'missionContentEn',
+      title: 'Mission Content (EN)',
+      type: 'text',
+      rows: 4,
+      initialValue: 'Research, manufacture, and supply high-quality pharmaceutical products, contributing to improving the health and quality of life for people in Vietnam and the region.',
+    }),
+    defineField({ name: 'visionTitle', title: 'Tiêu đề Tầm nhìn (VI)', type: 'string', initialValue: 'Tầm nhìn' }),
+    defineField({ name: 'visionTitleEn', title: 'Vision Title (EN)', type: 'string', initialValue: 'Vision' }),
+    defineField({
+      name: 'visionContent',
+      title: 'Nội dung Tầm nhìn (VI)',
+      type: 'text',
+      rows: 4,
+      initialValue: 'Trở thành doanh nghiệp dược phẩm được tin cậy hàng đầu tại Đông Nam Á vào năm 2030, với danh mục sản phẩm đa dạng đáp ứng mọi nhu cầu chăm sóc sức khỏe.',
+    }),
+    defineField({
+      name: 'visionContentEn',
+      title: 'Vision Content (EN)',
+      type: 'text',
+      rows: 4,
+      initialValue: 'To become a leading trusted pharmaceutical company in Southeast Asia by 2030, with a diverse product portfolio meeting all healthcare needs.',
+    }),
+    defineField({
+      name: 'stats',
+      title: 'Các chỉ số nổi bật (4 ô bên cạnh Sứ mệnh - Tầm nhìn)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'number', title: 'Con số (vd: 20+)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'labelVi', title: 'Nhãn (VI)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'labelEn', title: 'Label (EN)', type: 'string' }),
+          ],
+          preview: {
+            select: { title: 'number', subtitle: 'labelVi' },
+          },
+        },
+      ],
+    }),
+    defineField({
+      name: 'milestones',
+      title: 'Lịch sử phát triển (Các mốc năm)',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'year', title: 'Năm / Giai đoạn (vd: 2003)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'descVi', title: 'Sự kiện (VI)', type: 'text', rows: 2, validation: (r) => r.required() }),
+            defineField({ name: 'descEn', title: 'Event (EN)', type: 'text', rows: 2 }),
+          ],
+          preview: {
+            select: { title: 'year', subtitle: 'descVi' },
+          },
+        },
+      ],
+    }),
+    defineField({
+      name: 'coreValues',
+      title: 'Giá trị cốt lõi',
+      type: 'array',
+      of: [
+        {
+          type: 'object',
+          fields: [
+            defineField({ name: 'icon', title: 'Biểu tượng (Emoji, vd: 🌿)', type: 'string', initialValue: '🌿' }),
+            defineField({ name: 'titleVi', title: 'Tiêu đề (VI)', type: 'string', validation: (r) => r.required() }),
+            defineField({ name: 'titleEn', title: 'Title (EN)', type: 'string' }),
+            defineField({ name: 'descVi', title: 'Mô tả (VI)', type: 'text', rows: 2 }),
+            defineField({ name: 'descEn', title: 'Description (EN)', type: 'text', rows: 2 }),
+          ],
+          preview: {
+            select: { title: 'titleVi', subtitle: 'descVi' },
+          },
+        },
+      ],
+    }),
+  ],
+  preview: {
+    prepare() {
+      return { title: 'Nội dung Trang Giới thiệu (Sứ mệnh, Tầm nhìn, Lịch sử)' };
+    },
   },
 });

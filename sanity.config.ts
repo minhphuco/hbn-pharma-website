@@ -7,6 +7,7 @@ import {
   partnerSchema,
   certificationSchema,
   siteSettingsSchema,
+  aboutPageSchema,
 } from './sanity/schemas';
 
 export default defineConfig({
@@ -25,6 +26,10 @@ export default defineConfig({
               .title('Cài đặt Website & Liên hệ')
               .schemaType('siteSettings')
               .child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+            S.listItem()
+              .title('Trang Giới thiệu (Sứ mệnh, Tầm nhìn, Lịch sử)')
+              .schemaType('aboutPage')
+              .child(S.document().schemaType('aboutPage').documentId('aboutPage')),
             S.divider(),
             S.listItem().title('Bài viết / Tin tức').schemaType('post').child(S.documentTypeList('post')),
             S.listItem().title('Sản phẩm').schemaType('product').child(S.documentTypeList('product')),
@@ -36,6 +41,6 @@ export default defineConfig({
     }),
   ],
   schema: {
-    types: [siteSettingsSchema, productSchema, postSchema, teamMemberSchema, partnerSchema, certificationSchema],
+    types: [siteSettingsSchema, aboutPageSchema, productSchema, postSchema, teamMemberSchema, partnerSchema, certificationSchema],
   },
 });
