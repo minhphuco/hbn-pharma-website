@@ -50,7 +50,7 @@ export const QUERIES = {
   }`,
 
   // Single product
-  productBySlug: `*[_type == "product" && slug.current == $slug][0] {
+  productBySlug: `*[_type == "product" && (slug.current == $slug || _id == $slug)][0] {
     _id,
     name,
     nameEn,
@@ -90,7 +90,7 @@ export const QUERIES = {
   }`,
 
   // Single post
-  postBySlug: `*[_type == "post" && slug.current == $slug][0] {
+  postBySlug: `*[_type == "post" && (slug.current == $slug || _id == $slug)][0] {
     _id,
     title,
     titleEn,

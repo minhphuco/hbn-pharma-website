@@ -21,6 +21,10 @@ export const routing = defineRouting({
       vi: '/tin-tuc',
       en: '/news',
     },
+    '/news/[id]': {
+      vi: '/tin-tuc/[id]',
+      en: '/news/[id]',
+    },
     '/certificates': {
       vi: '/chung-nhan',
       en: '/certificates',

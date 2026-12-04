@@ -1,6 +1,7 @@
 import {Link} from '@/navigation';
 import { notFound } from 'next/navigation';
 import { getProductBySlug, urlFor } from '@/lib/sanity';
+import PortableTextContent from '@/components/common/PortableTextContent';
 
 export const revalidate = 0;
 
@@ -18,24 +19,27 @@ const DEFAULT_PRODUCTS: Record<string, { name: string; category: string; desc: s
   },
 };
 
-export default async function ProductDetailPage({ params }: { params: { id: string } | Promise<{ id: string }> }) {
+export default async function ProductDetailPage({ params }: { params: { id: string; locale?: string } | Promise<{ id: string; locale?: string }> }) {
   const resolvedParams = await params;
   const id = resolvedParams.id;
+  const isEn = resolvedParams.locale === 'en';
 
   // Try fetching from Sanity first
   let product: any = null;
   const sanityProduct = await getProductBySlug(id);
 
   if (sanityProduct) {
+    const shortDesc = (isEn && sanityProduct.shortDescEn) ? sanityProduct.shortDescEn : (sanityProduct.shortDesc || '');
+    const fullDescBlocks = (isEn && sanityProduct.fullDescEn?.length) ? sanityProduct.fullDescEn : sanityProduct.fullDesc;
     product = {
-      name: sanityProduct.name,
+      name: (isEn && sanityProduct.nameEn) ? sanityProduct.nameEn : sanityProduct.name,
       category: sanityProduct.category || 'Dược phẩm',
-      desc: sanityProduct.shortDesc || '',
-      fullDesc: typeof sanityProduct.fullDesc === 'string' ? sanityProduct.fullDesc : (sanityProduct.shortDesc || ''),
-      ingredients: sanityProduct.ingredients || 'Theo quy chuẩn Dược điển Việt Nam',
-      uses: sanityProduct.uses || 'Hỗ trợ tăng cường sức khỏe',
-      dosage: sanityProduct.dosage || 'Theo hướng dẫn sử dụng hoặc chỉ định của chuyên gia y tế',
-      warnings: sanityProduct.warnings || 'Đọc kỹ hướng dẫn trước khi dùng',
+      desc: shortDesc,
+      fullDesc: fullDescBlocks || shortDesc,
+      ingredients: (isEn && sanityProduct.ingredientsEn) ? sanityProduct.ingredientsEn : (sanityProduct.ingredients || 'Theo quy chuẩn Dược điển Việt Nam'),
+      uses: (isEn && sanityProduct.usesEn) ? sanityProduct.usesEn : (sanityProduct.uses || 'Hỗ trợ tăng cường sức khỏe'),
+      dosage: (isEn && sanityProduct.dosageEn) ? sanityProduct.dosageEn : (sanityProduct.dosage || 'Theo hướng dẫn sử dụng hoặc chỉ định của chuyên gia y tế'),
+      warnings: (isEn && sanityProduct.warningsEn) ? sanityProduct.warningsEn : (sanityProduct.warnings || 'Đọc kỹ hướng dẫn trước khi dùng'),
       img: sanityProduct.image ? urlFor(sanityProduct.image) : null,
     };
   } else if (DEFAULT_PRODUCTS[id]) {
@@ -77,7 +81,9 @@ export default async function ProductDetailPage({ params }: { params: { id: stri
               {product.category}
             </span>
             <h1 className="text-3xl font-bold text-neutral-900 mb-4">{product.name}</h1>
-            <p className="text-neutral-600 leading-relaxed mb-6">{product.fullDesc}</p>
+            <div className="mb-6">
+              <PortableTextContent content={product.fullDesc} fallback={product.desc} />
+            </div>
 
             <div className="space-y-4">
               {[

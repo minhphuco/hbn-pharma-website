@@ -1,9 +1,12 @@
-import {useTranslations} from 'next-intl'
+import {getTranslations} from 'next-intl/server'
 import {Link} from '@/navigation'
+import {getProducts, getPartners, urlFor} from '@/lib/sanity'
+
+export const revalidate = 0
 
 // ---- Hero Section ----
-function HeroSection() {
-  const t = useTranslations('hero')
+async function HeroSection() {
+  const t = await getTranslations('hero')
   return (
     <section className="relative min-h-[85vh] flex items-center bg-gradient-to-br from-primary-50 via-white to-primary-50 overflow-hidden pt-20">
       {/* Background decoration */}
@@ -104,8 +107,8 @@ function HeroSection() {
 }
 
 // ---- Stats Section ----
-function StatsSection() {
-  const t = useTranslations('home')
+async function StatsSection() {
+  const t = await getTranslations('home')
   const stats = [
     {value: '20+', label: t('stats_years')},
     {value: '200+', label: t('stats_products')},
@@ -129,31 +132,57 @@ function StatsSection() {
 }
 
 // ---- Featured Products Section ----
-function FeaturedProductsSection() {
-  const t = useTranslations('home')
-  const tp = useTranslations('products')
+async function FeaturedProductsSection({
+  sanityProducts,
+  isEn,
+}: {
+  sanityProducts: any[] | null
+  isEn: boolean
+}) {
+  const t = await getTranslations('home')
+  const tp = await getTranslations('products')
 
-  // Placeholder products (sẽ được Quốc Huy fetch từ Sanity)
-  const products = [
+  const fallbackProducts = [
     {
-      id: '1',
-      name: 'Sản phẩm OTC 1',
+      id: 'hbn-vitamin-c-1000mg',
+      name: 'HBN Vitamin C 1000mg',
       category: 'OTC',
-      desc: 'Mô tả ngắn về sản phẩm dược phẩm chất lượng cao từ HBN Pharma.',
+      desc: 'Bổ sung Vitamin C, tăng cường miễn dịch.',
+      imageUrl: null as string | null,
     },
     {
-      id: '2',
-      name: 'Sản phẩm ETC 1',
-      category: 'ETC',
-      desc: 'Mô tả ngắn về sản phẩm dược phẩm chất lượng cao từ HBN Pharma.',
+      id: 'hbn-calci-d3',
+      name: 'HBN Calci D3',
+      category: 'Thực phẩm chức năng',
+      desc: 'Bổ sung canxi và Vitamin D3 cho xương chắc khỏe.',
+      imageUrl: null as string | null,
     },
     {
-      id: '3',
-      name: 'Thực phẩm chức năng',
-      category: 'Functional Food',
-      desc: 'Mô tả ngắn về sản phẩm dược phẩm chất lượng cao từ HBN Pharma.',
+      id: 'hbn-omega-3-6-9',
+      name: 'HBN Omega 3-6-9',
+      category: 'Thực phẩm chức năng',
+      desc: 'Hỗ trợ tim mạch và não bộ.',
+      imageUrl: null as string | null,
     },
   ]
+
+  const featured =
+    sanityProducts && sanityProducts.length > 0
+      ? (sanityProducts.filter((p: any) => p.isFeatured).length > 0
+          ? sanityProducts.filter((p: any) => p.isFeatured)
+          : sanityProducts
+        )
+          .slice(0, 3)
+          .map((p: any) => ({
+            id: p.slug?.current || p._id,
+            name: isEn && p.nameEn ? p.nameEn : p.name,
+            category: (p.category || 'OTC').toUpperCase(),
+            desc: isEn && p.shortDescEn ? p.shortDescEn : p.shortDesc || '',
+            imageUrl: p.image ? urlFor(p.image) : null,
+          }))
+      : fallbackProducts
+
+  const products = featured
 
   return (
     <section className="section-padding bg-white">
@@ -173,17 +202,25 @@ function FeaturedProductsSection() {
 
         <div className="grid md:grid-cols-3 gap-6">
           {products.map((p) => (
-            <div key={p.id} className="card group cursor-pointer">
-              {/* Image placeholder */}
-              <div className="aspect-[4/3] bg-primary-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
-                <div className="text-center">
-                  <div className="w-16 h-16 bg-primary-200 rounded-full flex items-center justify-center mx-auto mb-2">
-                    <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
-                    </svg>
+            <Link
+              key={p.id}
+              href={{pathname: '/products/[id]', params: {id: String(p.id)}}}
+              className="card group cursor-pointer block"
+            >
+              {/* Image */}
+              <div className="aspect-[4/3] bg-primary-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors overflow-hidden">
+                {p.imageUrl ? (
+                  <img src={p.imageUrl} alt={p.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                ) : (
+                  <div className="text-center">
+                    <div className="w-16 h-16 bg-primary-200 rounded-full flex items-center justify-center mx-auto mb-2">
+                      <svg className="w-8 h-8 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+                      </svg>
+                    </div>
+                    <span className="text-xs text-primary-500 font-heading font-medium">{p.category}</span>
                   </div>
-                  <span className="text-xs text-primary-500 font-heading font-medium">{p.category}</span>
-                </div>
+                )}
               </div>
               <div className="p-5">
                 <span className="inline-block text-xs font-heading font-semibold text-primary-600 bg-primary-50 px-2 py-0.5 rounded mb-2">
@@ -198,7 +235,7 @@ function FeaturedProductsSection() {
                   </svg>
                 </span>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
@@ -207,8 +244,8 @@ function FeaturedProductsSection() {
 }
 
 // ---- About Snippet Section ----
-function AboutSnippetSection() {
-  const t = useTranslations('home')
+async function AboutSnippetSection() {
+  const t = await getTranslations('home')
   const values = [
     {icon: '🔬', title: 'Nghiên cứu & Đổi mới', desc: 'Không ngừng đầu tư R&D để tạo ra giải pháp điều trị hiệu quả'},
     {icon: '✅', title: 'Chất lượng Tiêu chuẩn', desc: 'Tuân thủ nghiêm ngặt GMP-WHO, GDP và các tiêu chuẩn quốc tế'},
@@ -269,22 +306,43 @@ function AboutSnippetSection() {
 }
 
 // ---- Partners Section ----
-function PartnersSection() {
-  const t = useTranslations('home')
+async function PartnersSection({sanityPartners}: {sanityPartners: any[] | null}) {
+  const t = await getTranslations('home')
+  const partners =
+    sanityPartners && sanityPartners.length > 0
+      ? sanityPartners.slice(0, 6).map((p: any) => ({
+          name: p.name,
+          logoUrl: p.logo ? urlFor(p.logo) : null,
+        }))
+      : Array.from({length: 6}).map((_, i) => ({
+          name: `Đối tác ${i + 1}`,
+          logoUrl: null as string | null,
+        }))
+
   return (
     <section className="section-padding bg-white">
       <div className="container-custom">
         <div className="text-center mb-10">
           <h2 className="section-title">{t('partners_title')}</h2>
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
-          {Array.from({length: 6}).map((_, i) => (
-            <div key={i} className="bg-neutral-50 rounded-card p-6 flex items-center justify-center hover:shadow-card transition-shadow">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-6">
+          {partners.map((p, i) => (
+            <Link
+              key={i}
+              href="/partners"
+              className="bg-neutral-50 rounded-card p-5 flex items-center justify-center hover:shadow-card transition-shadow"
+            >
               <div className="text-center">
-                <div className="w-12 h-12 bg-neutral-200 rounded-full mx-auto mb-2" />
-                <p className="text-xs text-neutral-400 font-heading">Đối tác {i + 1}</p>
+                {p.logoUrl ? (
+                  <img src={p.logoUrl} alt={p.name} className="w-12 h-12 object-contain mx-auto mb-2" />
+                ) : (
+                  <div className="w-12 h-12 bg-primary-100 text-primary-600 rounded-full mx-auto mb-2 flex items-center justify-center text-xl">
+                    🤝
+                  </div>
+                )}
+                <p className="text-xs text-neutral-600 font-heading font-medium line-clamp-2">{p.name}</p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </div>
@@ -293,14 +351,22 @@ function PartnersSection() {
 }
 
 // ---- Page Assembly ----
-export default function HomePage() {
+export default async function HomePage({
+  params,
+}: {
+  params: {locale?: string} | Promise<{locale?: string}>
+}) {
+  const resolvedParams = await params
+  const isEn = resolvedParams?.locale === 'en'
+  const [sanityProducts, sanityPartners] = await Promise.all([getProducts(), getPartners()])
+
   return (
     <main>
       <HeroSection />
       <StatsSection />
-      <FeaturedProductsSection />
+      <FeaturedProductsSection sanityProducts={sanityProducts} isEn={isEn} />
       <AboutSnippetSection />
-      <PartnersSection />
+      <PartnersSection sanityPartners={sanityPartners} />
     </main>
   )
 }
