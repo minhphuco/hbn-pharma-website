@@ -45,14 +45,12 @@ export default function Navbar({ siteData }: NavbarProps) {
       <div className="container-custom">
         <nav className="flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3 shrink-0">
-            <div className="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
-              <span className="text-white font-heading font-bold text-sm">HBN</span>
-            </div>
-            <div className="hidden sm:block">
-              <p className="font-heading font-bold text-primary-700 text-sm leading-tight">HBN PHARMA</p>
-              <p className="text-xs text-neutral-400 leading-tight">Together for long life</p>
-            </div>
+          <Link href="/" className="flex items-center shrink-0">
+            <img
+              src="/images/hbn-logo.png"
+              alt="HBN Pharma - Together for long life"
+              className="h-11 md:h-12 w-auto object-contain"
+            />
           </Link>
 
           {/* Desktop nav */}

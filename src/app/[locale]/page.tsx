@@ -80,12 +80,12 @@ async function HeroSection({
                     className="w-full h-full object-cover"
                   />
                 ) : (
-                  <div className="text-center">
-                    <div className="w-24 h-24 bg-primary-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <span className="font-heading font-bold text-white text-2xl">HBN</span>
-                    </div>
-                    <p className="font-heading font-semibold text-primary-700 text-sm">PHARMA</p>
-                    <p className="text-xs text-neutral-400 italic mt-1">Together for long life</p>
+                  <div className="p-8 flex items-center justify-center">
+                    <img
+                      src="/images/hbn-logo.png"
+                      alt="HBN Pharma - Together for long life"
+                      className="w-48 xl:w-56 h-auto object-contain"
+                    />
                   </div>
                 )}
               </div>

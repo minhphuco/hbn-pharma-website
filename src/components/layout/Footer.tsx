@@ -28,14 +28,12 @@ export default function Footer({ siteData }: FooterProps) {
 
           {/* Company Info */}
           <div className="lg:col-span-2">
-            <div className="flex items-center gap-3 mb-4">
-              <div className="w-10 h-10 bg-white rounded-lg flex items-center justify-center shrink-0">
-                <span className="text-primary-700 font-heading font-bold text-sm">HBN</span>
-              </div>
-              <div>
-                <p className="font-heading font-bold text-white">HBN PHARMA</p>
-                <p className="text-xs text-primary-200 italic">Together for long life</p>
-              </div>
+            <div className="mb-4">
+              <img
+                src="/images/hbn-logo.png"
+                alt="HBN Pharma - Together for long life"
+                className="h-12 w-auto object-contain brightness-0 invert"
+              />
             </div>
             <p className="text-sm text-primary-200 leading-relaxed mb-4">
               {t('company_name')}
